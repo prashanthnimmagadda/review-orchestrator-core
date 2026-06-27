@@ -1,0 +1,61 @@
+name: Review Orchestrator Core
+description: Run a staged product and release readiness review.
+inputs:
+  requirements:
+    description: Path to requirements or PRD markdown.
+    required: true
+  prototype:
+    description: Path to prototype evidence notes.
+    required: false
+  tests:
+    description: Path to test evidence notes.
+    required: false
+  release-notes:
+    description: Path to release notes.
+    required: false
+  project-name:
+    description: Name to include in the report.
+    required: false
+    default: project
+  output-json:
+    description: JSON report output path.
+    required: false
+    default: dist/review-orchestrator/report.json
+  output-md:
+    description: Markdown report output path.
+    required: false
+    default: dist/review-orchestrator/report.md
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+    - shell: bash
+      run: |
+        args=(
+          review
+          --requirements "${{ inputs.requirements }}"
+          --project-name "${{ inputs.project-name }}"
+          --output-json "${{ inputs.output-json }}"
+          --output-md "${{ inputs.output-md }}"
+        )
+        if [ -n "${{ inputs.prototype }}" ]; then
+          args+=(--prototype "${{ inputs.prototype }}")
+        fi
+        if [ -n "${{ inputs.tests }}" ]; then
+          args+=(--tests "${{ inputs.tests }}")
+        fi
+        if [ -n "${{ inputs.release-notes }}" ]; then
+          args+=(--release-notes "${{ inputs.release-notes }}")
+        fi
+        review-orchestrator "${args[@]}"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: review-orchestrator-report
+        path: |
+          ${{ inputs.output-json }}
+          ${{ inputs.output-md }}

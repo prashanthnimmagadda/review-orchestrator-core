@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "review-orchestrator-core"
+version = "0.1.0"
+description = "Structured product and release review orchestration for requirements, prototype evidence, test evidence, and release notes."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+  { name = "Prashanth Nimmagadda" }
+]
+keywords = [
+  "release-readiness",
+  "product-review",
+  "requirements",
+  "github-actions",
+  "maintainer-tools"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Quality Assurance"
+]
+
+[project.urls]
+Homepage = "https://github.com/prashanthnimmagadda/review-orchestrator-core"
+Issues = "https://github.com/prashanthnimmagadda/review-orchestrator-core/issues"
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8"
+]
+
+[project.scripts]
+review-orchestrator = "review_orchestrator_core.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

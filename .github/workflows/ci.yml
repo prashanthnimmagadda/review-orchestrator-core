@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[test]"
+      - run: pytest
+      - run: |
+          review-orchestrator review \
+            --requirements examples/basic/requirements.md \
+            --prototype examples/basic/prototype.md \
+            --tests examples/basic/test-evidence.md \
+            --release-notes examples/basic/release-notes.md \
+            --project-name account-export \
+            --output-json dist/account-export.json \
+            --output-md dist/account-export.md
